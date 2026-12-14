@@ -49,6 +49,7 @@ func WriteURLs(writer io.Writer, results <-chan string, blacklistMap mapset.Set[
 func WriteURLsJSON(writer io.Writer, results <-chan string, blacklistMap mapset.Set[string], RemoveParameters bool) {
 	var jr JSONResult
 	enc := jsoniter.NewEncoder(writer)
+	lastURL := mapset.NewThreadUnsafeSet[string]()
 	for result := range results {
 		u, err := url.Parse(result)
 		if err != nil {
@@ -57,6 +58,12 @@ func WriteURLsJSON(writer io.Writer, results <-chan string, blacklistMap mapset.
 		ext := strings.TrimPrefix(strings.ToLower(path.Ext(u.Path)), ".")
 		if ext != "" && blacklistMap.Contains(ext) {
 			continue
+		}
+		if RemoveParameters {
+			if lastURL.Contains(u.Host + u.Path) {
+				continue // already seen this endpoint, skip duplicate params
+			}
+			lastURL.Add(u.Host + u.Path)
 		}
 		jr.Url = result
 		if err := enc.Encode(jr); err != nil {
