@@ -104,7 +104,7 @@ func New() *Options {
 	pflag.Uint("timeout", 45, "timeout (in seconds) for HTTP client")
 	pflag.Uint("retries", 0, "retries for HTTP client")
 	pflag.String("proxy", "", "http proxy to use")
-	pflag.StringSlice("blacklist", []string{}, "list of extensions to skip")
+	pflag.StringSlice("blacklist", []string{}, "extensions or path prefixes to skip (js, pdf, /admin)")
 	pflag.StringSlice("providers", []string{}, "list of providers to use (wayback,commoncrawl,otx,urlscan)")
 	pflag.Bool("subs", false, "include subdomains of target domain")
 	pflag.Bool("fp", false, "remove different parameters of the same endpoint")

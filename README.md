@@ -1,7 +1,18 @@
 # getallurls (gau)
-[![License](https://img.shields.io/badge/license-MIT-_red.svg)](https://opensource.org/licenses/MIT)
 
 getallurls (gau) fetches known URLs from AlienVault's [Open Threat Exchange](https://otx.alienvault.com), the Wayback Machine, Common Crawl, and URLScan for any given domain. Inspired by Tomnomnom's [waybackurls](https://github.com/tomnomnom/waybackurls).
+
+**This is a fork of [lc/gau](https://github.com/lc/gau).** The tool and all of its original code are the work of its authors. The fixes described below are the only difference from upstream.
+
+## What this fork changes
+
+**--fp now works with --json.** `--fp` collapses URLs that differ only in their query string down to one per endpoint. The text output did that; the JSON output ignored the flag and printed every URL, so `gau --fp --json example.com` returned a different list from `gau --fp example.com` on the same input. Both writers now apply the same rule.
+
+**--blacklist can filter paths, not only extensions.** It used to match file extensions and nothing else, so there was no way to drop `/admin` or `/api/v1` from the results. An entry that starts with a slash is now treated as a path prefix and matches the path itself plus everything under it, so `/admin` drops `/admin` and `/admin/users` but leaves `/administrator` alone. Extensions behave as before.
+
+```
+gau --blacklist js,png,/admin,/api/v1 example.com
+```
 
 # Resources
 - [Usage](#usage)
@@ -27,7 +38,7 @@ $ gau -h
 
 | Flag | Description | Example |
 |------|-------------|---------|
-|`--blacklist`| list of extensions to skip | gau --blacklist ttf,woff,svg,png|
+|`--blacklist`| extensions or path prefixes to skip | gau --blacklist ttf,woff,svg,png,/admin|
 |`--config` | Use alternate configuration file (default `$HOME/config.toml` or `%USERPROFILE%\.gau.toml`) | gau --config $HOME/.config/gau.toml|
 |`--fc`| list of status codes to filter | gau --fc 404,302 |
 |`--from`| fetch urls from date (format: YYYYMM) | gau --from 202101 |
